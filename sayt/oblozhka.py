@@ -40,9 +40,23 @@ bf = font(19); badge = "ЗВУК НА ВОЛГЕ · ЯРОСЛАВЛЬ"
 bw = dlina(d, badge, bf); x0, y0 = 65, 125
 d.rounded_rectangle((x0, y0, x0 + bw + 36, y0 + 40), radius=20, fill=(214, 31, 48))
 pisat(d, (x0 + 18, y0 + 20), badge, bf, anchor="lm")
-tf = font(60, b"SemiBold"); lines = title.split("|"); y = 480 + (2 - len(lines)) * 70
+MAXW = W - 65 * 2  # заголовок не шире кадра: переносим по словам, длинный – мельче
+def perenos(size):
+    f = font(size, b"SemiBold"); out = []
+    for chast in title.split("|"):
+        cur = ""
+        for w in chast.split():
+            t = (cur + " " + w).strip()
+            if cur and dlina(d, t, f) > MAXW: out.append(cur); cur = w
+            else: cur = t
+        if cur: out.append(cur)
+    return f, out
+for size in (60, 54, 48, 44):
+    tf, lines = perenos(size)
+    if len(lines) <= 3 and all(dlina(d, ln, tf) <= MAXW for ln in lines): break
+lh = round(size * 1.2); y = 624 - len(lines) * lh
 for ln in lines:
-    pisat(d, (65, y), ln, tf); y += 72
+    pisat(d, (65, y), ln, tf); y += lh
 ext = Path(out).suffix.lower()
 im.save(out, "WEBP" if ext == ".webp" else "JPEG", quality=84)
 print("обложка:", out)
